@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { isDbConfigured, listPreorders } from "@/lib/store";
+import { listPreorders } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
@@ -9,7 +9,7 @@ export async function GET(req: NextRequest) {
     const items = await listPreorders({ status: status as never });
     return NextResponse.json({
       items,
-      source: isDbConfigured ? "neon" : "demo",
+      source: "neon",
       serverTime: new Date().toISOString(),
     });
   } catch (e) {

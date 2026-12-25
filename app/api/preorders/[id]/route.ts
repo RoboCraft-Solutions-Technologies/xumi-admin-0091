@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { decidePreorder, isDbConfigured } from "@/lib/store";
+import { decidePreorder } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +22,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
       typeof body?.decidedBy === "string" ? body.decidedBy : undefined
     );
 
-    return NextResponse.json({ item: updated, source: isDbConfigured ? "neon" : "demo" });
+    return NextResponse.json({ item: updated, source: "neon" });
   } catch (e) {
     const message = e instanceof Error ? e.message : "Failed to update pre-order";
     return NextResponse.json({ error: message }, { status: 500 });

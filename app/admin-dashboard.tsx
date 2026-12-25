@@ -108,7 +108,7 @@ export default function AdminDashboard({ dbConnected }: { dbConnected: boolean }
         <div className="topbar-right">
           <span className={`live ${dbConnected ? "on" : "demo"}`}>
             <span className="dot" />
-            {dbConnected ? "Live · Neon" : "Demo mode"}
+            {dbConnected ? "Live · Neon" : "Not configured"}
           </span>
           <span className="sync">
             {lastSync ? `synced ${timeAgo(lastSync.toISOString())}` : loading ? "connecting…" : "—"}
@@ -121,8 +121,8 @@ export default function AdminDashboard({ dbConnected }: { dbConnected: boolean }
 
       {!dbConnected && (
         <div className="banner">
-          Demo data shown — connect your Neon database via <code>DATABASE_URL</code> to go live.
-          See <code>db/schema.sql</code> and <code>.env.example</code>.
+          <code>DATABASE_URL</code> is not set — no orders can be loaded. Add your Neon
+          connection string to <code>.env.local</code> (see <code>.env.example</code>).
         </div>
       )}
 

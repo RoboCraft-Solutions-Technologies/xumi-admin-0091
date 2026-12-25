@@ -10,7 +10,7 @@ Simple Next.js (App Router) admin dashboard for Xumi pre-orders.
 
 - Next.js 14 (App Router, route handlers)
 - **Neon Postgres** via `@neondatabase/serverless` (serverless-friendly for Vercel)
-- Demo mode: runs with seed data when no DB is configured
+- Requires `DATABASE_URL` pointing at your Neon project
 
 ## Getting started
 
@@ -26,7 +26,7 @@ npm run dev     # http://localhost:3000
    ```
    DATABASE_URL=postgresql://<user>:<password>@<host>.neon.tech/<db>?sslmode=require
    ```
-3. Done — the dashboard badge flips from "Demo mode" to "Live · Neon".
+3. Done — the dashboard badge shows "Live · Neon" and only real rows are displayed.
 
 ## How the loop closes
 
@@ -44,6 +44,6 @@ npm run dev     # http://localhost:3000
 
 ```
 app/            layout, page, admin dashboard (client), API routes
-lib/            types + data access layer (Neon, with demo fallback)
+lib/            types + data access layer (Neon)
 db/schema.sql   Neon table definition — run once in your Neon project
 ```
