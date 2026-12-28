@@ -1,6 +1,7 @@
 [build]
   command = "npm run build"
   publish = ".next"
+  SECRETS_SCAN_OMIT_PATHS = ".env.example"
 
 [[plugins]]
   package = "@netlify/plugin-nextjs"
