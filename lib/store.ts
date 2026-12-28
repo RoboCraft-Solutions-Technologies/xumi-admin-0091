@@ -72,8 +72,7 @@ export async function listPreorders(filter: ListFilter = {}): Promise<Preorder[]
 
   const rows = await sql`
     select * from public.preorders
-    where payment_status = 'paid'
-      and (${status}::text is null or status = ${status})
+    where ${status}::text is null or status = ${status}
     order by created_at desc
     limit 200
   `;
@@ -98,24 +97,17 @@ export async function decidePreorder(
         admin_note = ${note ?? null}
     where id = ${id}
       and status = 'pending'
-      and payment_status = 'paid'
     returning *
   `;
   if (!rows.length) {
     const existing = await sql`
-      select status, payment_status
+      select status
       from public.preorders
       where id = ${id}
       limit 1
     `;
     if (!existing.length) {
       throw new PreorderDecisionError("Preorder not found", 404);
-    }
-    if (existing[0].payment_status !== "paid") {
-      throw new PreorderDecisionError(
-        "Only paid pre-orders can be decided",
-        409
-      );
     }
     throw new PreorderDecisionError(
       "Pre-order has already been decided",
