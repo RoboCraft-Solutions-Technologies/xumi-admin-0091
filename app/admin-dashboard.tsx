@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useAuth, UserButton, SignInButton } from "@clerk/nextjs";
 import type { Action, Preorder, PreorderStatus } from "@/lib/types";
 
 type Filter = "all" | PreorderStatus;
@@ -27,6 +28,7 @@ function money(amount: number, currency: string): string {
 }
 
 export default function AdminDashboard({ dbConnected }: { dbConnected: boolean }) {
+  const { isLoaded, isSignedIn } = useAuth();
   const [items, setItems] = useState<Preorder[]>([]);
   const [filter, setFilter] = useState<Filter>("pending");
   const [loading, setLoading] = useState(true);
@@ -64,8 +66,11 @@ export default function AdminDashboard({ dbConnected }: { dbConnected: boolean }
   }, []);
 
   useEffect(() => {
-    load();
-    const iv = setInterval(load, REFRESH_MS);
+    const loadData = async () => {
+      await load();
+    };
+    loadData();
+    const iv = setInterval(loadData, REFRESH_MS);
     return () => clearInterval(iv);
   }, [load]);
 
@@ -98,6 +103,45 @@ export default function AdminDashboard({ dbConnected }: { dbConnected: boolean }
     declined: items.filter((i) => i.status === "declined").length,
   };
 
+  // Show loading state while auth is loading
+  if (!isLoaded) {
+    return (
+      <main className="shell">
+        <div className="empty">Loading authentication…</div>
+      </main>
+    );
+  }
+
+  // Show sign-in prompt if not authenticated
+  if (!isSignedIn) {
+    return (
+      <main className="shell">
+        <div className="empty">
+          <h2 style={{ marginBottom: "16px" }}>Authentication Required</h2>
+          <p style={{ marginBottom: "24px", color: "var(--muted)" }}>
+            Please sign in to access the admin dashboard.
+          </p>
+          <SignInButton mode="modal">
+            <button
+              style={{
+                background: "var(--accent)",
+                color: "white",
+                border: "none",
+                padding: "12px 24px",
+                borderRadius: "8px",
+                cursor: "pointer",
+                fontSize: "14px",
+                fontWeight: 600,
+              }}
+            >
+              Sign In
+            </button>
+          </SignInButton>
+        </div>
+      </main>
+    );
+  }
+
   return (
     <main className="shell">
       <header className="topbar">
@@ -116,6 +160,9 @@ export default function AdminDashboard({ dbConnected }: { dbConnected: boolean }
           <button className="btn-ghost" onClick={load} disabled={loading}>
             Refresh
           </button>
+          <div className="user-menu">
+            <UserButton />
+          </div>
         </div>
       </header>
 

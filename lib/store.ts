@@ -22,6 +22,16 @@ export interface ListFilter {
   status?: PreorderStatus | "all";
 }
 
+export class PreorderDecisionError extends Error {
+  constructor(
+    message: string,
+    readonly statusCode: 404 | 409
+  ) {
+    super(message);
+    this.name = "PreorderDecisionError";
+  }
+}
+
 function mapRow(r: Record<string, unknown>): Preorder {
   return {
     id: String(r.id),
@@ -57,17 +67,17 @@ function db() {
 export async function listPreorders(filter: ListFilter = {}): Promise<Preorder[]> {
   const { neon } = await import("@neondatabase/serverless");
   const sql = neon(db());
+  const status =
+    filter.status && filter.status !== "all" ? filter.status : null;
 
   const rows = await sql`
     select * from public.preorders
+    where payment_status = 'paid'
+      and (${status}::text is null or status = ${status})
     order by created_at desc
     limit 200
   `;
-  let items = (rows as Record<string, unknown>[]).map(mapRow);
-  if (filter.status && filter.status !== "all") {
-    items = items.filter((i) => i.status === filter.status);
-  }
-  return items;
+  return (rows as Record<string, unknown>[]).map(mapRow);
 }
 
 export async function decidePreorder(
@@ -87,8 +97,30 @@ export async function decidePreorder(
         decided_by = ${decidedBy},
         admin_note = ${note ?? null}
     where id = ${id}
+      and status = 'pending'
+      and payment_status = 'paid'
     returning *
   `;
-  if (!rows.length) throw new Error("Preorder not found");
+  if (!rows.length) {
+    const existing = await sql`
+      select status, payment_status
+      from public.preorders
+      where id = ${id}
+      limit 1
+    `;
+    if (!existing.length) {
+      throw new PreorderDecisionError("Preorder not found", 404);
+    }
+    if (existing[0].payment_status !== "paid") {
+      throw new PreorderDecisionError(
+        "Only paid pre-orders can be decided",
+        409
+      );
+    }
+    throw new PreorderDecisionError(
+      "Pre-order has already been decided",
+      409
+    );
+  }
   return mapRow(rows[0] as Record<string, unknown>);
 }

@@ -84,6 +84,11 @@ html, body {
 .btn-ghost:hover { background: #262b36; }
 .btn-ghost:disabled { opacity: 0.5; cursor: default; }
 
+.user-menu {
+  display: flex;
+  align-items: center;
+}
+
 /* Banner */
 .banner {
   margin-top: 16px;
