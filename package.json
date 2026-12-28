@@ -13,7 +13,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@clerk/nextjs": "^7.15.3",
     "@neondatabase/serverless": "^0.10.4",
     "@upstash/ratelimit": "^2.2.4",
     "@upstash/redis": "^1.41.1",

@@ -7,16 +7,12 @@
 
 interface EnvConfig {
   databaseUrl: string;
-  clerkPublishableKey: string;
-  clerkSecretKey: string;
   adminName: string;
   logLevel: string;
 }
 
 const requiredVars: Record<keyof EnvConfig, string> = {
   databaseUrl: "DATABASE_URL",
-  clerkPublishableKey: "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY",
-  clerkSecretKey: "CLERK_SECRET_KEY",
   adminName: "ADMIN_NAME",
   logLevel: "LOG_LEVEL",
 };
@@ -30,18 +26,6 @@ export function validateEnv(): EnvConfig {
     errors.push("DATABASE_URL is required");
   } else {
     config.databaseUrl = process.env.DATABASE_URL;
-  }
-
-  if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY) {
-    errors.push("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY is required");
-  } else {
-    config.clerkPublishableKey = process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY;
-  }
-
-  if (!process.env.CLERK_SECRET_KEY) {
-    errors.push("CLERK_SECRET_KEY is required");
-  } else {
-    config.clerkSecretKey = process.env.CLERK_SECRET_KEY;
   }
 
   // Optional variables with defaults

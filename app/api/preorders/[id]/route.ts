@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { decidePreorder, PreorderDecisionError } from "@/lib/store";
-import { requireAdmin, getCurrentUser } from "@/lib/auth";
 import { logger } from "@/lib/logger";
 
 export const dynamic = "force-dynamic";
@@ -9,13 +8,6 @@ export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  try {
-    await requireAdmin();
-  } catch (e) {
-    logger.warn("Unauthorized access attempt to preorder decision API");
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
   let body: unknown;
   try {
     body = await req.json();
@@ -50,8 +42,7 @@ export async function POST(
 
   try {
     const { id } = await params;
-    const user = await getCurrentUser();
-    const decidedBy = user?.name || process.env.ADMIN_NAME || "admin";
+    const decidedBy = process.env.ADMIN_NAME || "admin";
     
     const updated = await decidePreorder(
       id,

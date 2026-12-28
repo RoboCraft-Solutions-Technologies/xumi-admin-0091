@@ -8,12 +8,6 @@
     "DATABASE_URL": {
       "description": "Neon Postgres connection string"
     },
-    "NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY": {
-      "description": "Clerk publishable key for authentication"
-    },
-    "CLERK_SECRET_KEY": {
-      "description": "Clerk secret key for authentication"
-    },
     "ADMIN_NAME": {
       "description": "Admin name for audit logs (optional, defaults to 'admin')",
       "default": "admin"

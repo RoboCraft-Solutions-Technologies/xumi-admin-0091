@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { listPreorders } from "@/lib/store";
-import { requireAdmin } from "@/lib/auth";
 import type { PreorderStatus } from "@/lib/types";
 import { logger } from "@/lib/logger";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -20,13 +19,6 @@ export async function GET(req: NextRequest) {
       { error: "Too many requests" },
       { status: 429, headers: { "X-RateLimit-Limit": String(rateLimitResult.limit), "X-RateLimit-Remaining": String(rateLimitResult.remaining), "X-RateLimit-Reset": String(rateLimitResult.reset) } }
     );
-  }
-
-  try {
-    await requireAdmin();
-  } catch (e) {
-    logger.warn("Unauthorized access attempt to preorders API");
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const status = req.nextUrl.searchParams.get("status") || "all";
