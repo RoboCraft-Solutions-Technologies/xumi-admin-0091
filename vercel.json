@@ -3,24 +3,5 @@
   "devCommand": "npm run dev",
   "installCommand": "npm install",
   "framework": "nextjs",
-  "regions": ["iad1"],
-  "env": {
-    "DATABASE_URL": {
-      "description": "Neon Postgres connection string"
-    },
-    "ADMIN_NAME": {
-      "description": "Admin name for audit logs (optional, defaults to 'admin')",
-      "default": "admin"
-    },
-    "UPSTASH_REDIS_REST_URL": {
-      "description": "Upstash Redis URL for rate limiting (optional)"
-    },
-    "UPSTASH_REDIS_REST_TOKEN": {
-      "description": "Upstash Redis token for rate limiting (optional)"
-    },
-    "LOG_LEVEL": {
-      "description": "Log level (optional, defaults to 'info')",
-      "default": "info"
-    }
-  }
+  "regions": ["iad1"]
 }
